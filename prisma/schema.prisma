@@ -14,13 +14,13 @@ enum TaskStatus {
 }
 
 model Task {
-  id          Int      @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   title       String
   description String?
   status      TaskStatus @default(pending)
-  due_date    DateTime?
-  created_at  DateTime @default(now())
-  updated_at  DateTime @updatedAt
+  due_date    DateTime?  @db.Date
+  created_at  DateTime   @default(now())
+  updated_at  DateTime   @updatedAt
 
   @@index([status])
   @@index([due_date])

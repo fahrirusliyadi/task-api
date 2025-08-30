@@ -1,8 +1,8 @@
 // Task Controller
 import { Request, Response } from 'express';
-import { NotFoundError } from '../../../utils/not-found-error';
-import { getAllTasks, createNewTask, updateExistingTask, deleteExistingTask } from '../services/task.service';
-import { Task } from '../models/task.model';
+import { NotFoundError } from '../../../errors/not-found-error';
+import { getAllTasks, createNewTask, updateExistingTask, deleteExistingTask, getTaskById } from '../services/task.service';
+import { Task } from '@prisma/client';
 import { asyncHandler } from '../../../utils/async-handler';
 
 export const getTasks = asyncHandler(async (req: Request, res: Response) => {
@@ -32,6 +32,20 @@ export const updateTask = asyncHandler(async (req: Request, res: Response) => {
     res.json({
       status: 'success',
       message: 'Task updated successfully',
+      data: task,
+    });
+  } else {
+    throw new NotFoundError('Task not found');
+  }
+});
+
+export const getTask = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.params.id;
+  const task = await getTaskById(id);
+  if (task) {
+    res.json({
+      status: 'success',
+      message: 'Task retrieved successfully',
       data: task,
     });
   } else {
