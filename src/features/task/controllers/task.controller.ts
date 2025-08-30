@@ -1,10 +1,21 @@
-// Task Controller
+/**
+ * Task Controller
+ *
+ * This module contains the controller functions for handling task-related operations.
+ * It includes functions for retrieving, creating, updating, and deleting tasks.
+ */
 import { Request, Response } from 'express';
 import { NotFoundError } from '../../../errors/not-found-error';
 import { getAllTasks, createNewTask, updateExistingTask, deleteExistingTask, getTaskById } from '../services/task.service';
 import { Task } from '@prisma/client';
 import { asyncHandler } from '../../../utils/async-handler';
 
+/**
+ * Retrieves a list of tasks based on optional query parameters.
+ * @param {Request} req - Express request object
+ * @param {Response} res - Express response object
+ * @returns {Promise<void>} - Promise that resolves when the response is sent
+ */
 export const getTasks = asyncHandler(async (req: Request, res: Response) => {
   const { status, due_date, page, pageSize } = req.query;
   const { tasks, total } = await getAllTasks({
@@ -25,6 +36,12 @@ export const getTasks = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 
+/**
+ * Creates a new task with the provided data.
+ * @param {Request} req - Express request object
+ * @param {Response} res - Express response object
+ * @returns {Promise<void>} - Promise that resolves when the response is sent
+ */
 export const createTask = asyncHandler(async (req: Request, res: Response) => {
   const task: Task = req.body;
   const newTask = await createNewTask(task);
@@ -35,6 +52,13 @@ export const createTask = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 
+/**
+ * Updates an existing task with the provided data.
+ * @param {Request} req - Express request object
+ * @param {Response} res - Express response object
+ * @returns {Promise<void>} - Promise that resolves when the response is sent
+ * @throws {NotFoundError} - Throws NotFoundError if the task is not found
+ */
 export const updateTask = asyncHandler(async (req: Request, res: Response) => {
   const id = req.params.id;
   const updatedTask: Task = req.body;
@@ -50,6 +74,13 @@ export const updateTask = asyncHandler(async (req: Request, res: Response) => {
   }
 });
 
+/**
+ * Retrieves a single task by ID.
+ * @param {Request} req - Express request object
+ * @param {Response} res - Express response object
+ * @returns {Promise<void>} - Promise that resolves when the response is sent
+ * @throws {NotFoundError} - Throws NotFoundError if the task is not found
+ */
 export const getTask = asyncHandler(async (req: Request, res: Response) => {
   const id = req.params.id;
   const task = await getTaskById(id);
@@ -64,6 +95,13 @@ export const getTask = asyncHandler(async (req: Request, res: Response) => {
   }
 });
 
+/**
+ * Deletes an existing task.
+ * @param {Request} req - Express request object
+ * @param {Response} res - Express response object
+ * @returns {Promise<void>} - Promise that resolves when the response is sent
+ * @throws {NotFoundError} - Throws NotFoundError if the task is not found
+ */
 export const deleteTask = asyncHandler(async (req: Request, res: Response) => {
   const id = req.params.id;
   const isDeleted = await deleteExistingTask(id);
