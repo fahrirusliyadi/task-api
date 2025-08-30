@@ -1,8 +1,12 @@
 // Task Model
+import { TaskStatus } from '@prisma/client';
+
 export interface Task {
-  id: string;
+  id: number;
   title: string;
-  description: string;
-  status: 'pending' | 'in-progress' | 'completed';
-  dueDate: Date;
+  description: string | null;
+  status: TaskStatus;
+  due_date: Date | null;
+  created_at: Date;
+  updated_at: Date;
 }

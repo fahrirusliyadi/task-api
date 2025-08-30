@@ -22,3 +22,6 @@ pnpm-debug.log
 dist/
 # macOS
 .DS_Store
+/src/generated/prisma
+
+.env
