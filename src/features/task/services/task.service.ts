@@ -2,8 +2,44 @@ import { Task } from '@prisma/client';
 import prisma from '../../../utils/prisma';
 import { NotFoundError } from '../../../errors/not-found-error';
 
-export const getAllTasks = async (): Promise<Task[]> => {
-  return await prisma.task.findMany();
+export const getAllTasks = async (params?: { status?: string; due_date?: string }): Promise<Task[]> => {
+  const where: any = {};
+
+  if (params?.status) {
+    where.status = params.status;
+  }
+
+  if (params?.due_date) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    switch (params.due_date) {
+      case 'today':
+        where.due_date = {
+          gte: today.toISOString(),
+          lt: new Date(today.getTime() + 24 * 60 * 60 * 1000).toISOString()
+        };
+        break;
+      case 'tomorrow':
+        const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
+        where.due_date = {
+          gte: tomorrow.toISOString(),
+          lt: new Date(tomorrow.getTime() + 24 * 60 * 60 * 1000).toISOString()
+        };
+        break;
+      case 'older':
+        where.due_date = {
+          lt: today.toISOString()
+        };
+        break;
+      default:
+        break;
+    }
+  }
+
+  return await prisma.task.findMany({
+    where
+  });
 };
 
 export const createNewTask = async (task: Task): Promise<Task> => {

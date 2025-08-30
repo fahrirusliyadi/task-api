@@ -6,7 +6,8 @@ import { Task } from '@prisma/client';
 import { asyncHandler } from '../../../utils/async-handler';
 
 export const getTasks = asyncHandler(async (req: Request, res: Response) => {
-  const tasks = await getAllTasks();
+  const { status, due_date } = req.query;
+  const tasks = await getAllTasks({ status: status as string, due_date: due_date as string });
   res.json({
     status: 'success',
     message: 'Tasks retrieved successfully',
