@@ -6,12 +6,22 @@ import { Task } from '@prisma/client';
 import { asyncHandler } from '../../../utils/async-handler';
 
 export const getTasks = asyncHandler(async (req: Request, res: Response) => {
-  const { status, due_date } = req.query;
-  const tasks = await getAllTasks({ status: status as string, due_date: due_date as string });
+  const { status, due_date, page, pageSize } = req.query;
+  const { tasks, total } = await getAllTasks({
+    status: status as string,
+    due_date: due_date as string,
+    page: page ? parseInt(page as string) : undefined,
+    pageSize: pageSize ? parseInt(pageSize as string) : undefined,
+  });
   res.json({
     status: 'success',
     message: 'Tasks retrieved successfully',
     data: tasks,
+    pagination: {
+      total,
+      page: page ? parseInt(page as string) : 1,
+      pageSize: pageSize ? parseInt(pageSize as string) : total,
+    },
   });
 });
 
