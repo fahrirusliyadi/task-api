@@ -1,52 +1,54 @@
 // Task Controller
 import { Request, Response } from 'express';
+import { NotFoundError } from '../../../utils/not-found-error';
 import { getAllTasks, createNewTask, updateExistingTask, deleteExistingTask } from '../services/task.service';
 import { Task } from '../models/task.model';
+import { asyncHandler } from '../../../utils/async-handler';
 
-export const getTasks = async (req: Request, res: Response) => {
-  try {
-    const tasks = await getAllTasks();
-    res.json(tasks);
-  } catch (error) {
-    res.status(500).send('Error fetching tasks');
-  }
-};
+export const getTasks = asyncHandler(async (req: Request, res: Response) => {
+  const tasks = await getAllTasks();
+  res.json({
+    status: 'success',
+    message: 'Tasks retrieved successfully',
+    data: tasks,
+  });
+});
 
-export const createTask = async (req: Request, res: Response) => {
-  try {
-    const task: Task = req.body;
-    const newTask = await createNewTask(task);
-    res.status(201).json(newTask);
-  } catch (error) {
-    res.status(500).send('Error creating task');
-  }
-};
+export const createTask = asyncHandler(async (req: Request, res: Response) => {
+  const task: Task = req.body;
+  const newTask = await createNewTask(task);
+  res.status(201).json({
+    status: 'success',
+    message: 'Task created successfully',
+    data: newTask,
+  });
+});
 
-export const updateTask = async (req: Request, res: Response) => {
-  try {
-    const id = req.params.id;
-    const updatedTask: Task = req.body;
-    const task = await updateExistingTask(id, updatedTask);
-    if (task) {
-      res.json(task);
-    } else {
-      res.status(404).send('Task not found');
-    }
-  } catch (error) {
-    res.status(500).send('Error updating task');
+export const updateTask = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.params.id;
+  const updatedTask: Task = req.body;
+  const task = await updateExistingTask(id, updatedTask);
+  if (task) {
+    res.json({
+      status: 'success',
+      message: 'Task updated successfully',
+      data: task,
+    });
+  } else {
+    throw new NotFoundError('Task not found');
   }
-};
+});
 
-export const deleteTask = async (req: Request, res: Response) => {
-  try {
-    const id = req.params.id;
-    const isDeleted = await deleteExistingTask(id);
-    if (isDeleted) {
-      res.status(204).send();
-    } else {
-      res.status(404).send('Task not found');
-    }
-  } catch (error) {
-    res.status(500).send('Error deleting task');
+export const deleteTask = asyncHandler(async (req: Request, res: Response) => {
+  const id = req.params.id;
+  const isDeleted = await deleteExistingTask(id);
+  if (isDeleted) {
+    res.status(200).json({
+      status: 'success',
+      message: 'Task deleted successfully',
+      data: null,
+    });
+  } else {
+    throw new NotFoundError('Task not found');
   }
-};
+});
